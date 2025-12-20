@@ -3,6 +3,10 @@ import dotenv from "dotenv";
 import cors from "cors";
 import connectDB from "./config/db.js";
 import authRoutes from "./routes/auth.route.js";
+import medicineRoutes from "./routes/medicine.route.js";
+
+
+
 
 
 
@@ -23,6 +27,7 @@ app.get("/", (req, res) => {
 
 //routes
 app.use("/api/auth", authRoutes);
+app.use("/api/medicines", medicineRoutes);
 
 
 const PORT = process.env.PORT || 5000;

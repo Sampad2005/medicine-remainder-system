@@ -27,4 +27,5 @@ const scheduleSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-export default mongoose.model("Schedule", scheduleSchema);
+const schedule= mongoose.model("Schedule", scheduleSchema);
+export default schedule

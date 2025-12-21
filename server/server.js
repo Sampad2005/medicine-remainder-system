@@ -4,6 +4,9 @@ import cors from "cors";
 import connectDB from "./config/db.js";
 import authRoutes from "./routes/auth.route.js";
 import medicineRoutes from "./routes/medicine.route.js";
+import "./services/reminder.service.js";
+import intakeRoutes from "./routes/intake.route.js";
+
 
 
 
@@ -28,7 +31,7 @@ app.get("/", (req, res) => {
 //routes
 app.use("/api/auth", authRoutes);
 app.use("/api/medicines", medicineRoutes);
-
+app.use("/api/intake", intakeRoutes);
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {

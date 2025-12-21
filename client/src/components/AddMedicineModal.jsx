@@ -1,6 +1,7 @@
 import { useState } from "react";
 import api from "../services/api";
 import { toast } from "react-toastify";
+import { FiX, FiClock, FiPlus } from "react-icons/fi";
 
 const AddMedicineModal = ({ onClose, onSuccess }) => {
   const [form, setForm] = useState({
@@ -17,9 +18,7 @@ const AddMedicineModal = ({ onClose, onSuccess }) => {
     setForm({ ...form, [e.target.name]: e.target.value });
 
   const addTime = () => {
-    if (!timeInput) return;
-    if (times.includes(timeInput)) return;
-
+    if (!timeInput || times.includes(timeInput)) return;
     setTimes([...times, timeInput]);
     setTimeInput("");
   };
@@ -35,16 +34,11 @@ const AddMedicineModal = ({ onClose, onSuccess }) => {
     }
 
     try {
-      // 1️⃣ Add medicine
       const medicineRes = await api.post("/medicines", {
-        name: form.name,
-        dosage: form.dosage,
-        quantityPerDose: form.quantityPerDose,
-        instructions: form.instructions,
+        ...form,
         startDate: new Date()
       });
 
-      // 2️⃣ Add schedule
       await api.post("/schedules", {
         medicineId: medicineRes.data._id,
         times,
@@ -60,122 +54,126 @@ const AddMedicineModal = ({ onClose, onSuccess }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-      <div className="bg-white p-6 rounded-xl w-[420px] space-y-4 relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur">
 
-        {/* Close button */}
+      <div className="w-full max-w-md bg-gradient-to-br from-slate-900 to-black border border-white/10 rounded-2xl p-6 text-white relative">
+
+        {/* CLOSE */}
         <button
           onClick={onClose}
-          className="absolute top-3 right-3 text-gray-400 hover:text-red-500"
+          className="absolute top-4 right-4 text-gray-400 hover:text-white"
         >
-          ✕
+          <FiX size={20} />
         </button>
 
-        <h2 className="text-lg font-semibold text-gray-800">
-          Add Medicine
+        {/* HEADER */}
+        <h2 className="text-xl font-semibold mb-1">
+          💊 Add Medicine
         </h2>
+        <p className="text-sm text-gray-400 mb-6">
+          Add medicine and schedule reminders
+        </p>
 
-        {/* Medicine name */}
-        <div>
-          <label className="text-sm text-gray-600">Medicine Name</label>
-          <input
+        {/* FORM */}
+        <div className="space-y-4">
+
+          {/* NAME */}
+          <Input
+            label="Medicine Name"
             name="name"
             placeholder="Paracetamol"
-            className="w-full mt-1 border p-2 rounded"
             onChange={handleChange}
           />
-        </div>
 
-        {/* Dosage + Quantity */}
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="text-sm text-gray-600">Dosage</label>
-            <input
+          {/* DOSAGE + QTY */}
+          <div className="grid grid-cols-2 gap-3">
+            <Input
+              label="Dosage"
               name="dosage"
               placeholder="500mg"
-              className="w-full mt-1 border p-2 rounded"
               onChange={handleChange}
             />
-          </div>
-
-          <div>
-            <label className="text-sm text-gray-600">Quantity</label>
-            <input
+            <Input
+              label="Quantity"
               name="quantityPerDose"
               type="number"
               placeholder="1"
-              className="w-full mt-1 border p-2 rounded"
               onChange={handleChange}
             />
           </div>
-        </div>
 
-        {/* Instructions */}
-        <div>
-          <label className="text-sm text-gray-600">Instructions</label>
-          <select
-            name="instructions"
-            className="w-full mt-1 border p-2 rounded"
-            onChange={handleChange}
-          >
-            <option value="">Select</option>
-            <option value="Before food">Before food</option>
-            <option value="After food">After food</option>
-            <option value="With food">With food</option>
-          </select>
-        </div>
-
-        {/* Time picker */}
-        <div>
-          <label className="text-sm text-gray-600">Medicine Times</label>
-
-          <div className="flex gap-2 mt-1">
-            <input
-              type="time"
-              value={timeInput}
-              onChange={(e) => setTimeInput(e.target.value)}
-              className="border p-2 rounded w-full"
-            />
-            <button
-              onClick={addTime}
-              className="px-4 bg-teal-600 text-white rounded"
+          {/* INSTRUCTIONS */}
+          <div>
+            <label className="text-sm text-gray-400">
+              Instructions
+            </label>
+            <select
+              name="instructions"
+              onChange={handleChange}
+              className="mt-1 w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-sm focus:outline-none focus:border-teal-500"
             >
-              Add
-            </button>
+              <option value="">Select</option>
+              <option value="Before food">Before food</option>
+              <option value="After food">After food</option>
+              <option value="With food">With food</option>
+            </select>
           </div>
 
-          {/* Selected times */}
-          {times.length > 0 && (
-            <div className="flex flex-wrap gap-2 mt-2">
-              {times.map((t) => (
-                <span
-                  key={t}
-                  className="flex items-center gap-1 bg-teal-100 text-teal-700 px-3 py-1 rounded-full text-sm"
-                >
-                  {t}
-                  <button
-                    onClick={() => removeTime(t)}
-                    className="text-xs hover:text-red-500"
-                  >
-                    ✕
-                  </button>
-                </span>
-              ))}
+          {/* TIMES */}
+          <div>
+            <label className="text-sm text-gray-400">
+              Medicine Times
+            </label>
+
+            <div className="flex gap-2 mt-1">
+              <input
+                type="time"
+                value={timeInput}
+                onChange={(e) => setTimeInput(e.target.value)}
+                className="flex-1 rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-sm focus:outline-none focus:border-teal-500"
+              />
+              <button
+                onClick={addTime}
+                className="px-4 rounded-xl bg-teal-500 text-black font-medium hover:scale-105 transition"
+              >
+                <FiPlus />
+              </button>
             </div>
-          )}
+
+            {/* TIME CHIPS */}
+            {times.length > 0 && (
+              <div className="flex flex-wrap gap-2 mt-3">
+                {times.map((t) => (
+                  <span
+                    key={t}
+                    className="flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 text-teal-400 text-sm"
+                  >
+                    <FiClock />
+                    {t}
+                    <button
+                      onClick={() => removeTime(t)}
+                      className="text-xs hover:text-red-400"
+                    >
+                      ✕
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Actions */}
-        <div className="flex justify-end gap-2 pt-3">
+        {/* ACTIONS */}
+        <div className="flex justify-end gap-3 mt-6">
           <button
             onClick={onClose}
-            className="px-4 py-2 border rounded"
+            className="px-4 py-2 rounded-xl border border-white/20 text-gray-300 hover:bg-white/10"
           >
             Cancel
           </button>
           <button
             onClick={handleSubmit}
-            className="px-4 py-2 bg-teal-600 text-white rounded"
+            className="px-5 py-2 rounded-xl bg-gradient-to-r from-teal-500 to-indigo-500 text-black font-medium hover:scale-105 transition"
           >
             Save Medicine
           </button>
@@ -184,5 +182,15 @@ const AddMedicineModal = ({ onClose, onSuccess }) => {
     </div>
   );
 };
+
+const Input = ({ label, ...props }) => (
+  <div>
+    <label className="text-sm text-gray-400">{label}</label>
+    <input
+      {...props}
+      className="mt-1 w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-sm focus:outline-none focus:border-teal-500"
+    />
+  </div>
+);
 
 export default AddMedicineModal;

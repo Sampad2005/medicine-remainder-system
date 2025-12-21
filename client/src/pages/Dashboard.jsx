@@ -2,15 +2,27 @@ import { useEffect, useState } from "react";
 import DashboardLayout from "../layouts/DashboardLayout";
 import api from "../services/api";
 import { toast } from "react-toastify";
+import {
+  FiClock,
+  FiTrendingUp,
+  FiActivity,
+  FiPlus,
+  FiFileText
+} from "react-icons/fi";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer
+} from "recharts";
 
 const Dashboard = () => {
   const [medicines, setMedicines] = useState([]);
   const [schedules, setSchedules] = useState([]);
   const [todayLogs, setTodayLogs] = useState([]);
 
-  // ----------------------------
-  // Load dashboard data
-  // ----------------------------
   const loadData = async () => {
     try {
       const [medRes, schRes, logRes] = await Promise.all([
@@ -18,7 +30,6 @@ const Dashboard = () => {
         api.get("/schedules"),
         api.get("/intake/today")
       ]);
-
       setMedicines(medRes.data);
       setSchedules(schRes.data);
       setTodayLogs(logRes.data);
@@ -31,171 +42,159 @@ const Dashboard = () => {
     loadData();
   }, []);
 
-  // ----------------------------
-  // Build today timeline
-  // ----------------------------
-  const todayTimeline = schedules.flatMap((s) =>
-    s.times.map((time) => {
-      const med = medicines.find((m) => m._id === s.medicineId._id);
-      const log = todayLogs.find(
-        (l) => l.medicineId === s.medicineId._id && l.time === time
-      );
+  const todayTimeline = schedules
+    .flatMap((s) =>
+      s.times.map((time) => {
+        const med = medicines.find((m) => m._id === s.medicineId._id);
+        const log = todayLogs.find(
+          (l) => l.medicineId === s.medicineId._id && l.time === time
+        );
+        return {
+          time,
+          medicine: med,
+          status: log?.status || "UPCOMING"
+        };
+      })
+    )
+    .sort((a, b) => a.time.localeCompare(b.time));
 
-      return {
-        time,
-        medicine: med,
-        status: log?.status || "UPCOMING"
-      };
-    })
-  ).sort((a, b) => a.time.localeCompare(b.time));
-
-  // ----------------------------
-  // Intake action
-  // ----------------------------
-  const markIntake = async (medicineId, time, status) => {
-    try {
-      await api.post("/intake/mark", {
-        medicineId,
-        time,
-        date: new Date(),
-        status
-      });
-      toast.success(`Marked as ${status}`);
-      loadData();
-    } catch {
-      toast.error("Failed to update intake");
-    }
-  };
+  const adherenceData = [
+    { day: "Mon", taken: 3 },
+    { day: "Tue", taken: 4 },
+    { day: "Wed", taken: 2 },
+    { day: "Thu", taken: 4 },
+    { day: "Fri", taken: 3 },
+    { day: "Sat", taken: 4 },
+    { day: "Sun", taken: 4 }
+  ];
 
   return (
     <DashboardLayout title="Dashboard">
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+      <div className="min-h-screen bg-gradient-to-br from-black via-slate-900 to-slate-950 text-white p-6 space-y-8">
 
-        {/* LEFT MAIN */}
-        <div className="lg:col-span-3 space-y-6">
+        {/* HEADER */}
+        <div>
+          <h1 className="text-2xl font-bold">Welcome back, Suresh 👋</h1>
+          <p className="text-sm text-gray-400">
+            Your medicine & health overview
+          </p>
+        </div>
 
-          {/* Adherence streak */}
-          <div className="bg-white p-5 rounded-xl border">
-            <h3 className="font-semibold mb-3">Adherence Streak</h3>
+        {/* STATS */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <StatCard icon={<FiActivity />} label="Today Doses" value={todayTimeline.length} />
+          <StatCard icon={<FiTrendingUp />} label="Streak" value="14 Days" />
+          <StatCard icon={<FiClock />} label="Next Dose" value="08:30 PM" />
+          <StatCard icon={<FiFileText />} label="Reports" value="View" />
+        </div>
 
-            <div className="flex items-center gap-3">
-              {[...Array(7)].map((_, i) => (
+        {/* CALENDAR + PROGRESS */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+          {/* CALENDAR */}
+          <div className="bg-white/5 backdrop-blur border border-white/10 rounded-2xl p-6 md:col-span-2">
+            <h3 className="text-sm text-gray-400 mb-4">📅 Medicine Calendar</h3>
+            <div className="grid grid-cols-7 gap-3 text-center">
+              {["S","M","T","W","T","F","S"].map(d => (
+                <span key={d} className="text-xs text-gray-500">{d}</span>
+              ))}
+              {[...Array(30)].map((_, i) => (
                 <div
                   key={i}
-                  className={`w-8 h-8 rounded-full flex items-center justify-center text-sm ${
-                    i < 5 ? "bg-green-500 text-white" : "bg-gray-200"
+                  className={`h-10 rounded-lg flex items-center justify-center text-sm ${
+                    i === 17
+                      ? "bg-teal-500 text-black font-semibold"
+                      : "bg-white/10 text-gray-300"
                   }`}
                 >
                   {i + 1}
                 </div>
               ))}
-
-              <span className="ml-auto text-sm text-gray-600">
-                🔥 14 Day Streak
-              </span>
             </div>
           </div>
 
-          {/* Calendar strip */}
-          <div className="bg-white p-4 rounded-xl border flex justify-between">
-            {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d, i) => (
+          {/* DAILY PROGRESS */}
+          <div className="bg-white/5 backdrop-blur border border-white/10 rounded-2xl p-6 flex flex-col justify-center items-center">
+            <h3 className="text-sm text-gray-400 mb-4">Daily Progress</h3>
+            <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-teal-500 to-indigo-600 flex items-center justify-center text-2xl font-bold">
+              75%
+            </div>
+            <p className="text-sm text-gray-400 mt-3">
+              Medicines taken today
+            </p>
+          </div>
+
+        </div>
+
+        {/* GRAPH */}
+        <div className="bg-white/5 backdrop-blur border border-white/10 rounded-2xl p-6">
+          <h3 className="text-sm text-gray-400 mb-4">📊 Weekly Adherence</h3>
+          <ResponsiveContainer width="100%" height={260}>
+            <LineChart data={adherenceData}>
+              <XAxis dataKey="day" stroke="#9ca3af" />
+              <YAxis stroke="#9ca3af" />
+              <Tooltip />
+              <Line
+                type="monotone"
+                dataKey="taken"
+                stroke="#14b8a6"
+                strokeWidth={3}
+                dot={{ r: 4 }}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* TODAY MEDICINES */}
+        <div className="bg-white/5 backdrop-blur border border-white/10 rounded-2xl p-6">
+          <h3 className="text-sm text-gray-400 mb-6">💊 Today’s Medicines</h3>
+
+          <div className="space-y-4">
+            {todayTimeline.map((item, idx) => (
               <div
-                key={d}
-                className={`flex flex-col items-center text-sm ${
-                  i === 3 ? "text-teal-600 font-semibold" : "text-gray-500"
-                }`}
+                key={idx}
+                className="flex items-center justify-between p-4 rounded-xl border border-white/10"
               >
-                <span>{d}</span>
-                <span className="mt-1 w-7 h-7 rounded-full border flex items-center justify-center">
-                  {18 + i}
-                </span>
+                <div>
+                  <p className="text-sm text-teal-400">{item.time}</p>
+                  <p className="font-semibold">{item.medicine?.name}</p>
+                  <p className="text-xs text-gray-400">
+                    {item.medicine?.dosage} • {item.medicine?.instructions}
+                  </p>
+                </div>
+
+                <button className="px-4 py-1.5 rounded-lg bg-teal-500 text-black text-sm font-medium">
+                  Take
+                </button>
               </div>
             ))}
           </div>
-
-          {/* Today medicines */}
-          <div className="bg-white p-5 rounded-xl border">
-            <h3 className="font-semibold mb-4">Today’s Medicines</h3>
-
-            {todayTimeline.length === 0 && (
-              <p className="text-sm text-gray-500">
-                No medicines scheduled today
-              </p>
-            )}
-
-            <div className="space-y-3">
-              {todayTimeline.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-center justify-between p-3 rounded-lg border"
-                >
-                  <div className="flex items-center gap-4">
-                    <span className="text-sm font-medium w-12">
-                      {item.time}
-                    </span>
-
-                    <div>
-                      <p className="font-medium">
-                        {item.medicine?.name}
-                      </p>
-                      <p className="text-xs text-gray-500">
-                        {item.medicine?.dosage} • {item.medicine?.instructions}
-                      </p>
-                    </div>
-                  </div>
-
-                  {item.status === "TAKEN" ? (
-                    <span className="text-green-600 text-sm font-medium">
-                      Taken
-                    </span>
-                  ) : (
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() =>
-                          markIntake(item.medicine._id, item.time, "TAKEN")
-                        }
-                        className="px-3 py-1 bg-orange-400 text-white rounded text-sm"
-                      >
-                        Take
-                      </button>
-                      <button
-                        onClick={() =>
-                          markIntake(item.medicine._id, item.time, "MISSED")
-                        }
-                        className="px-3 py-1 border rounded text-sm"
-                      >
-                        Skip
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
 
-        {/* RIGHT SIDEBAR */}
-        <div className="space-y-6">
-          <button className="w-full bg-teal-600 text-white py-3 rounded-lg">
-            + Add Medicine
-          </button>
-
-          <div className="bg-white p-4 rounded-xl border">
-            <h4 className="font-semibold mb-2">Upcoming</h4>
-            <p className="text-sm">Dr. Smith Visit</p>
-            <p className="text-xs text-gray-500">Tomorrow, 10:00 AM</p>
-          </div>
-
-          <div className="bg-red-50 p-4 rounded-xl border border-red-200">
-            <h4 className="font-semibold text-red-600">Missed Dose</h4>
-            <p className="text-sm text-red-500">
-              You missed your Calcium supplement yesterday.
-            </p>
-          </div>
+        {/* QUICK ACTIONS */}
+        <div className="flex gap-4">
+          <ActionButton icon={<FiPlus />} text="Add Medicine" />
+          <ActionButton icon={<FiFileText />} text="View History" />
         </div>
+
       </div>
     </DashboardLayout>
   );
 };
+
+const StatCard = ({ icon, label, value }) => (
+  <div className="bg-white/5 backdrop-blur border border-white/10 rounded-2xl p-6">
+    <div className="text-teal-400 text-xl mb-2">{icon}</div>
+    <p className="text-sm text-gray-400">{label}</p>
+    <h2 className="text-xl font-bold">{value}</h2>
+  </div>
+);
+
+const ActionButton = ({ icon, text }) => (
+  <button className="flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-teal-500 to-indigo-500 text-black font-medium hover:scale-105 transition">
+    {icon}
+    {text}
+  </button>
+);
 
 export default Dashboard;

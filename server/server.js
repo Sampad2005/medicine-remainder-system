@@ -10,9 +10,6 @@ import  scheduleRoutes from './routes/schedule.route.js'
 
 
 
-
-
-
 dotenv.config();
 
 const app = express();

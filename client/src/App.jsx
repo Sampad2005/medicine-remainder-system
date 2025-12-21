@@ -4,19 +4,24 @@ import Register from "./pages/Register";
 import VerifyOtp from "./pages/VerifyOtp";
 import Dashboard from "./pages/Dashboard";
 import Medicines from "./pages/Medicines";
+import HospitalsDirectory from "./pages/HospitalsDirectory";
+import Appointments from "./pages/Appoiments";
+import Home from "./pages/Home";
 
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/" element={<Home/>}/>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/verify-otp" element={<VerifyOtp />} />
         <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/medicines" element={<Medicines />} />
-      {/* <Route path="/appointments" element={<Appointments />} />
-      <Route path="/history" element={<History />} /> */}
+      <Route path="/hospitals" element={<HospitalsDirectory />} />
+      <Route path="/appointments" element={<Appointments />} />
+      {/* <Route path="/history" element={<History />} /> */}
       </Routes>
     </BrowserRouter>
   );

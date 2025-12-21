@@ -12,7 +12,7 @@ const DashboardLayout = ({ title, children }) => {
       <div className="flex-1 flex flex-col">
         <Topbar title={title} />
 
-        <main className="p-6">
+        <main className="p-0">
           {children}
         </main>
       </div>

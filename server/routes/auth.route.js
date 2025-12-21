@@ -4,11 +4,13 @@ import {
   verifyEmailOTP,
   resendOTP,
   forgotPassword,
-  resetPassword
+  resetPassword,
+  login
 } from "../controllers/auth.controller.js";
 
 const router = express.Router();
 
+router.post("/login",login)
 router.post("/register", register);
 router.post("/verify-email", verifyEmailOTP);
 router.post("/resend-otp/register", resendOTP);

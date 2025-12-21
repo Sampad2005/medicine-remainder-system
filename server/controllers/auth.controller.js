@@ -4,6 +4,7 @@ import { generateOTP } from "../utils/otp.js";
 import { sendMail } from "../config/mail.js";
 import { generateAccessToken } from "../utils/jwt.js";
 
+
 export const register = async (req, res) => {
   try {
     const {
@@ -227,5 +228,80 @@ export const resetPassword = async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
+  }
+};
+
+
+export const login = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    // ------------------------
+    // Validate input
+    // ------------------------
+    if (!email || !password) {
+      return res.status(400).json({
+        message: "Email and password are required"
+      });
+    }
+
+    // ------------------------
+    // Check user exists
+    // ------------------------
+    const user = await User.findOne({ email }).select("+password");
+    if (!user) {
+      return res.status(401).json({
+        message: "Invalid email or password"
+      });
+    }
+
+    // ------------------------
+    // Email verification check
+    // ------------------------
+    if (!user.isEmailVerified) {
+      return res.status(403).json({
+        message: "Please verify your email before login"
+      });
+    }
+
+    // ------------------------
+    // Compare password
+    // ------------------------
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) {
+      return res.status(401).json({
+        message: "Invalid email or password"
+      });
+    }
+
+    // ------------------------
+    // Generate JWT
+    // ------------------------
+    const token = generateAccessToken(user._id);
+
+    // ------------------------
+    // Update last login
+    // ------------------------
+    user.lastLoginAt = new Date();
+    await user.save();
+
+    // ------------------------
+    // Response
+    // ------------------------
+    res.json({
+      message: "Login successful",
+      token,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email
+      }
+    });
+
+  } catch (error) {
+    console.error("Login error:", error);
+    res.status(500).json({
+      message: "Server error"
+    });
   }
 };

@@ -16,7 +16,9 @@ export const register = async (req, res) => {
       height,
       weight,
       allergies,
-      medicalConditions
+      medicalConditions,
+      guardianEmail,
+      notifyGuardian
     } = req.body;
 
     if (!name || !email || !password)
@@ -38,7 +40,9 @@ export const register = async (req, res) => {
     const user = exists
       ? Object.assign(exists, {
           password: hashedPassword,
-          emailVerificationOTP: otpData
+          emailVerificationOTP: otpData,
+          guardianEmail,
+          notifyGuardian
         })
       : await User.create({
           name,
@@ -50,6 +54,8 @@ export const register = async (req, res) => {
           weight,
           allergies,
           medicalConditions,
+          guardianEmail,
+          notifyGuardian,
           emailVerificationOTP: otpData
         });
 
@@ -68,6 +74,7 @@ export const register = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+
 
 export const verifyEmailOTP = async (req, res) => {
   try {

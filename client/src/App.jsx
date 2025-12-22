@@ -8,6 +8,7 @@ import HospitalsDirectory from "./pages/HospitalsDirectory";
 import Appointments from "./pages/Appoiments";
 import Home from "./pages/Home";
 import ForgotPassword from "./pages/ForgotPassword";
+import History from "./pages/History";
 
 
 function App() {
@@ -23,7 +24,7 @@ function App() {
       <Route path="/hospitals" element={<HospitalsDirectory />} />
       <Route path="/appointments" element={<Appointments />} />
       <Route path="/forgot-password" element={<ForgotPassword/>}/>
-      {/* <Route path="/history" element={<History />} /> */}
+      <Route path="/history" element={<History />} />
       </Routes>
     </BrowserRouter>
   );

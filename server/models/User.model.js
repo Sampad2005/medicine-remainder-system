@@ -11,6 +11,7 @@ const otpSchema = new mongoose.Schema(
 const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
+
     email: {
       type: String,
       required: true,
@@ -18,6 +19,7 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       index: true
     },
+
     password: { type: String, required: true, select: false },
 
     role: {
@@ -27,6 +29,19 @@ const userSchema = new mongoose.Schema(
     },
 
     isEmailVerified: { type: Boolean, default: false },
+
+    // 👇 Guardian / Caregiver Email
+    guardianEmail: {
+      type: String,
+      lowercase: true,
+      trim: true
+    },
+
+    // 👇 Control guardian notifications
+    notifyGuardian: {
+      type: Boolean,
+      default: true
+    },
 
     gender: {
       type: String,
@@ -53,15 +68,11 @@ const userSchema = new mongoose.Schema(
     allergies: [String],
     medicalConditions: [String],
 
-    // OTP Management
-
     emailVerificationOTP: otpSchema,
     forgotPasswordOTP: otpSchema,
 
-    // Security & Activity
     lastLoginAt: { type: Date },
     isActive: { type: Boolean, default: true },
-    // Preferences
 
     timezone: { type: String, default: "Asia/Kolkata" },
     language: { type: String, default: "en" }
@@ -69,5 +80,5 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-const User= mongoose.model("User", userSchema);
-export default User
+const User = mongoose.model("User", userSchema);
+export default User;

@@ -7,7 +7,7 @@ import medicineRoutes from "./routes/medicine.route.js";
 import "./services/reminder.service.js";
 import intakeRoutes from "./routes/intake.route.js";
 import  scheduleRoutes from './routes/schedule.route.js'
-
+import profileRoutes from './routes/profile.route.js'
 
 
 dotenv.config();
@@ -30,6 +30,8 @@ app.use("/api/auth", authRoutes);
 app.use("/api/medicines", medicineRoutes);
 app.use("/api/schedules",scheduleRoutes)
 app.use("/api/intake", intakeRoutes);
+app.use("/api/profile", profileRoutes);
+
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {

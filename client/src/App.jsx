@@ -9,6 +9,7 @@ import Appointments from "./pages/Appoiments";
 import Home from "./pages/Home";
 import ForgotPassword from "./pages/ForgotPassword";
 import History from "./pages/History";
+import Profile from "./pages/Profile";
 
 
 function App() {
@@ -25,6 +26,7 @@ function App() {
       <Route path="/appointments" element={<Appointments />} />
       <Route path="/forgot-password" element={<ForgotPassword/>}/>
       <Route path="/history" element={<History />} />
+      <Route path="/profile" element={<Profile/>}/>
       </Routes>
     </BrowserRouter>
   );

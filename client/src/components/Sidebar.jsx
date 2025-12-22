@@ -62,9 +62,9 @@ const Sidebar = () => {
           NearBy Hospitals
         </NavLink>
 
-        <NavLink to="/settings" className={linkClass}>
+        <NavLink to="/profile" className={linkClass}>
           <FiSettings className="text-lg" />
-          Settings
+          Profile
         </NavLink>
 
       </nav>

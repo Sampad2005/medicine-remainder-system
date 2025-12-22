@@ -18,6 +18,7 @@ const Medicines = () => {
   const [search, setSearch] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [selectedMedicine, setSelectedMedicine] = useState(null);
+  const [editMedicine, setEditMedicine] = useState(null);
 
   const fetchMedicines = async () => {
     try {
@@ -141,12 +142,15 @@ const Medicines = () => {
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    toast.info("Edit coming soon");
+                    setEditMedicine(m);
+                    setShowModal(true);
                   }}
-                  className="p-2 rounded-lg border border-white/20 hover:bg-white/10"
-                >
+                   className="p-2 rounded-lg border border-white/20 hover:bg-white/10"
+                  >
                   <FiEdit3 />
                 </button>
+
+                  
 
                 <button
                   onClick={(e) => {
@@ -162,13 +166,17 @@ const Medicines = () => {
           ))}
         </div>
 
-        {/* ADD MEDICINE MODAL */}
         {showModal && (
-          <AddMedicineModal
-            onClose={() => setShowModal(false)}
-            onSuccess={fetchMedicines}
-          />
-        )}
+                      <AddMedicineModal
+                      onClose={() => {
+                        setShowModal(false);
+                        setEditMedicine(null);
+                      }}
+                    onSuccess={fetchMedicines}
+                   editData={editMedicine}
+                  />
+          )}
+
 
         {/* DETAILS MODAL */}
         {selectedMedicine && (

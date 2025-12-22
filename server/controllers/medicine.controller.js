@@ -1,4 +1,6 @@
 import Medicine from "../models/Medicine.model.js";
+import Schedule from "../models/Schedule.model.js";
+import IntakeLog from "../models/IntakeLog.model.js";
 
 export const addMedicine = async (req, res) => {
   try {
@@ -88,7 +90,11 @@ export const deleteMedicine = async (req, res) => {
     if (!medicine)
       return res.status(404).json({ message: "Medicine not found" });
 
-    res.json({ message: "Medicine deleted successfully" });
+    // Cascade delete related schedules and intake logs for this medicine
+    await Schedule.deleteMany({ userId: req.user._id, medicineId: req.params.id });
+    await IntakeLog.deleteMany({ userId: req.user._id, medicineId: req.params.id });
+
+    res.json({ message: "Medicine and related schedules/logs deleted" });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
